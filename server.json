@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "ru.tendik/mcp",
+  "description": "Search Russian public and commercial tenders (44-FZ, 223-FZ, ETP), check customer payment discipline, RNP blacklist, and OKPD2 market prices.",
+  "repository": {
+    "url": "https://github.com/maxyotka/tendik-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tendik.ru/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tendik-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
