@@ -44,6 +44,22 @@ function parseArgs(argv) {
 
 const { url: MCP_URL, key: API_KEY } = parseArgs(process.argv)
 
+try {
+  const parsedUrl = new URL(MCP_URL)
+  const isLocalHttp =
+    parsedUrl.protocol === 'http:' &&
+    (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1')
+  if (parsedUrl.protocol !== 'https:' && !isLocalHttp) {
+    process.stderr.write(
+      `[tendik-mcp] Invalid MCP_URL "${MCP_URL}": only https: (or http: for localhost/127.0.0.1) is allowed\n`,
+    )
+    process.exit(1)
+  }
+} catch {
+  process.stderr.write(`[tendik-mcp] Invalid MCP_URL "${MCP_URL}"\n`)
+  process.exit(1)
+}
+
 function writeMessage(msg) {
   process.stdout.write(`${JSON.stringify(msg)}\n`)
 }
@@ -98,6 +114,7 @@ async function forwardMessage(rawLine) {
       method: 'POST',
       headers,
       body: JSON.stringify(parsed),
+      signal: AbortSignal.timeout(30_000),
     })
 
     if (res.status === 202 || res.status === 204) {
