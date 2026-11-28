@@ -1,7 +1,7 @@
 {
   "name": "tendik-mcp",
   "version": "1.0.0",
-  "description": "MCP server & universal stdio bridge for Tendik — Russian public & commercial tender search (44-FZ, 223-FZ, ETP), customer reliability, RNP checks, and market prices.",
+  "description": "MCP server & universal stdio bridge for Tendik — Russian public tender search (44-FZ, 223-FZ, 615-PP, GIS Torgi, state ZMO), customer discipline, RNP checks, AI doc review, and OKPD2 market prices.",
   "type": "module",
   "bin": {
     "tendik-mcp": "./bin/tendik-mcp.js"
@@ -30,7 +30,7 @@
   ],
   "author": "Tendik <support@tendik.ru>",
   "license": "MIT",
-  "homepage": "https://tendik.ru/#/api",
+  "homepage": "https://tendik.ru/api-mcp",
   "repository": {
     "type": "git",
     "url": "https://github.com/maxyotka/tendik-mcp.git"

@@ -20,7 +20,7 @@ function parseArgs(argv) {
           '  npx -y tendik-mcp [--key tdk_...] [--url https://tendik.ru/mcp]',
           '',
           'Environment:',
-          '  TENDIK_API_KEY   Optional Bearer API key (15 req/day without key, 30+ with key)',
+          '  TENDIK_API_KEY   Optional Bearer API key (3 req/day without key, 30+ with trial/paid key)',
           '  TENDIK_MCP_URL   Override remote MCP endpoint (default: https://tendik.ru/mcp)',
           '',
         ].join('\n'),
