@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "ru.tendik/mcp",
-  "description": "Search Russian public tenders (44-FZ, 223-FZ, 615-PP, GIS Torgi, state ZMO), check customer payment discipline, RNP blacklist, AI doc review, and OKPD2 market prices.",
+  "description": "Search Russian tenders (44-FZ, 223-FZ, 615-PP), RNP checks, customer discipline & OKPD2 prices.",
   "repository": {
     "url": "https://github.com/maxyotka/tendik-mcp",
     "source": "github"
