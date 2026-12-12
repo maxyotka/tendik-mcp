@@ -1,184 +1,146 @@
-# Тендик MCP (tendik-mcp)
+# Тендик · закупки в вашем ИИ-ассистенте
 
-[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20stdio-5b5bd6)](https://tendik.ru/mcp)
-[![Free Tier](https://img.shields.io/badge/Free%20Tier-3%20req%2Fday%20no%20key-22c55e)](https://tendik.ru/api-mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Подключить MCP](https://tendik.ru/api-mcp) · [Выпустить ключ](https://tendik.ru/#/kabinet/api) · [Тарифы](https://tendik.ru/tarify) · [Статус](https://tendik.ru/status) · [MIT](LICENSE)
 
-**Тендик MCP** подключает ИИ-ассистентов и IDE к базе российских тендеров и госзакупок ([tendik.ru](https://tendik.ru)): **44-ФЗ, 223-ФЗ, 615-ПП, ГИС Торги и государственные ЗМО**, а также к проверке заказчиков, реестру РНП, ИИ-разбору документации и рыночным ценам по кодам ОКПД2.
+Ищите российские закупки по товарам и регионам, проверяйте заказчиков и читайте требования из документов со ссылками на источник. Тендик охватывает 44-ФЗ, 223-ФЗ, 615-ПП, ГИС Торги, малые закупки и коммерческие площадки.
 
-Работает **без установки и регистрации**: **3 бесплатных запроса в день** по адресу `https://tendik.ru/mcp`, **30 запросов в день** в 7-дневном пробном доступе без карты и до **10 000 запросов в день** на тарифе «Про: API + MCP».
+*Search Russian public and commercial tenders via a hosted MCP server. This repository contains the optional Node.js stdio bridge and its tests.*
 
----
+## Первый поиск за минуту
 
-## Быстрый старт
+1. В клиенте с поддержкой **Streamable HTTP** добавьте сервер `tendik` с адресом **`https://tendik.ru/mcp`**. Для гостевого поиска оставьте авторизацию пустой.
+2. Убедитесь, что в списке инструментов появился `search_tenders`.
+3. Задайте вопрос ассистенту.
 
-Поддерживаются два транспорта:
-1. **Remote Streamable HTTP** — `https://tendik.ru/mcp` (рекомендуется, без локальной установки).
-2. **Universal stdio bridge** — `npx -y tendik-mcp` (для клиентов, которым нужен локальный `stdio`).
+> Найди три закупки картриджей Canon 067 через search_tenders. Выведи регион, сумму, срок подачи и ссылку. Отдели поставку от заправки. Если условий не видно, пометь их для проверки.
 
-### Cursor
-Добавьте в `~/.cursor/mcp.json` или `.cursor/mcp.json`:
+Гостю доступны 5 запросов и 3 превью карточек в сутки. Ассистент может сделать несколько запросов за один ответ. Чтобы экономить лимит, просите открыть только одну выбранную карточку.
+
+| Задача | Способ подключения |
+|---|---|
+| Посмотреть выдачу без регистрации | `https://tendik.ru/mcp` без заголовков |
+| Войти через аккаунт в клиенте с OAuth | `https://tendik.ru/mcp/oauth` → выберите OAuth и подтвердите доступ в Тендике |
+| Использовать постоянный ключ | `https://tendik.ru/mcp` с заголовком `Authorization: Bearer <ключ>` из [кабинета](https://tendik.ru/#/kabinet/api) |
+| Запустить локальную команду в клиенте с поддержкой stdio | [Установить мост](#stdio) |
+| Интегрировать с CRM или 1С по HTTP | [REST API v1](https://tendik.ru/api-docs) · [OpenAPI](https://tendik.ru/api/v1/openapi.json) |
+
+### Примеры настроек
+
+<details>
+<summary>JSON для клиентов с полем mcpServers и url</summary>
+
 ```json
 {
   "mcpServers": {
-    "tendik": {
-      "url": "https://tendik.ru/mcp"
-    }
-  }
-}
-```
-С API-ключом (для 30–10 000 req/day, контактов заказчика, ссылок на ЭТП и ИИ-разбора):
-```json
-{
-  "mcpServers": {
-    "tendik": {
-      "url": "https://tendik.ru/mcp",
-      "headers": {
-        "Authorization": "Bearer tdk_ваш_ключ"
-      }
-    }
+    "tendik": { "url": "https://tendik.ru/mcp" }
   }
 }
 ```
 
-### Claude Code
-```bash
-# Бесплатно без ключа (3 req/day)
-claude mcp add --transport http tendik https://tendik.ru/mcp
+Для OAuth укажите адрес с окончанием `/oauth` в клиенте, который поддерживает вход через браузер. Если клиент требует поле `serverUrl` вместо `url`, используйте его [инструкцию подключения](https://tendik.ru/#/api).
+</details>
 
-# С вашим ключом из кабинета (https://tendik.ru/#/kabinet/api)
-claude mcp add --transport http tendik https://tendik.ru/mcp \
-  --header "Authorization: Bearer tdk_ваш_ключ"
+<details>
+<summary>Codex · config.toml</summary>
+
+```toml
+[mcp_servers.tendik]
+url = "https://tendik.ru/mcp"
+# Для подключения по ключу задайте переменную окружения и раскомментируйте строку
+# bearer_token_env_var = "TENDIK_API_KEY"
 ```
 
-### Claude Desktop (stdio через `npx`)
-Добавьте в `claude_desktop_config.json`:
-```json
-{
-  "mcpServers": {
-    "tendik": {
-      "command": "npx",
-      "args": ["-y", "tendik-mcp"]
-    }
-  }
-}
-```
-С ключом:
-```json
-{
-  "mcpServers": {
-    "tendik": {
-      "command": "npx",
-      "args": ["-y", "tendik-mcp", "--key", "tdk_ваш_ключ"]
-    }
-  }
-}
-```
+</details>
 
-### Antigravity / Windsurf / Cline / Roo Code
-- **Antigravity / Windsurf (`mcp_config.json`)**:
-  ```json
-  {
-    "mcpServers": {
-      "tendik": {
-        "serverUrl": "https://tendik.ru/mcp"
-      }
-    }
-  }
-  ```
-- **Cline / Roo Code** (Remote HTTP или `npx -y tendik-mcp`):
-  ```json
-  {
-    "mcpServers": {
-      "tendik": {
-        "url": "https://tendik.ru/mcp",
-        "headers": {
-          "Authorization": "Bearer tdk_ваш_ключ"
-        }
-      }
-    }
-  }
-  ```
+<details>
+<summary>VS Code · .vscode/mcp.json</summary>
 
-### VS Code Copilot (`.vscode/mcp.json`)
 ```json
 {
   "servers": {
-    "tendik": {
-      "type": "http",
-      "url": "https://tendik.ru/mcp",
-      "headers": {
-        "Authorization": "Bearer tdk_ваш_ключ"
-      }
-    }
+    "tendik": { "type": "http", "url": "https://tendik.ru/mcp" }
   }
 }
 ```
+</details>
 
-### OpenAI Codex CLI (`~/.codex/config.toml`)
-```toml
-[mcp_servers.tendik]
-command = "npx"
-args = ["-y", "tendik-mcp"]
-# Для ключа добавьте: args = ["-y", "tendik-mcp", "--key", "tdk_ваш_ключ"]
+<a id="stdio"></a>
+### Локальный мост stdio
+
+Понадобятся Node.js 18+ и доступ к Тендику. Мост передаёт JSON-RPC на удалённый сервер. Каталог закупок остаётся на сервере. Для прямого HTTP-подключения установка не требуется.
+
+**Проверить команду** можно через архив версии в GitHub.
+
+```sh
+npx --yes --package=https://codeload.github.com/maxyotka/tendik-mcp/tar.gz/v1.1.0 tendik-mcp --help
 ```
 
-### OpenCode (`opencode.json`)
+**Подключить в клиенте** можно такой конфигурацией. Для Windows при необходимости укажите `npx.cmd` или запустите через `node` по инструкции ниже.
+
 ```json
 {
-  "mcp": {
+  "mcpServers": {
     "tendik": {
-      "type": "remote",
-      "url": "https://tendik.ru/mcp",
-      "enabled": true
+      "command": "npx",
+      "args": ["--yes", "--package=https://codeload.github.com/maxyotka/tendik-mcp/tar.gz/v1.1.0", "tendik-mcp"]
     }
   }
 }
 ```
 
----
+<details>
+<summary>Из исходников без npx</summary>
 
-## Инструменты (10 Tools)
+```sh
+git clone --branch v1.1.0 --depth 1 https://github.com/maxyotka/tendik-mcp.git
+cd tendik-mcp
+node bin/tendik-mcp.js --help
+npm test
+npm run check:live
+```
 
-| Инструмент | Авторизация | Описание |
-|---|---|---|
-| `search_tenders` | Не обязательна | Поиск тендеров и госзакупок (44-ФЗ, 223-ФЗ, 615-ПП, ГИС Торги, гос-ЗМО) по ключевым словам, исключениям, региону и НМЦК |
-| `get_tender` | Не обязательна | Подробная карточка закупки: позиции, ОКПД2, документы, сроки, обеспечение (контакты и ЭТП — по подписке) |
-| `get_customer` | Не обязательна | Профиль заказчика по ИНН: контракты 44-ФЗ, открытые закупки, жалобы ФАС и индекс платёжной дисциплины |
-| `check_rnp` | Не обязательна | Проверка организации или ИП по ИНН в Реестре недобросовестных поставщиков (РНП) |
-| `get_market_prices` | Не обязательна | Рыночные медианные цены и объёмы закупок по коду ОКПД2 из реестра контрактов |
-| `analyze_tender_docs` | Пробный/платный ключ | ИИ-разбор документации тендера: вердикт, красные флаги и ловушки, позиции ТЗ, чек-лист заявки и вопросы заказчику |
-| `list_saved_searches` | Ключ `tdk_...` | Список сохранённых поисков организации |
-| `get_new_tenders` | Ключ `tdk_...` | Свежие закупки по сохранённому поиску |
-| `list_favorites` | Ключ `tdk_...` | Избранные закупки организации |
-| `add_favorite` | Ключ `tdk_...` | Добавить закупку в избранное организации |
+В настройках клиента укажите `node` как `command` и абсолютный путь к `bin/tendik-mcp.js` единственным аргументом. На Windows подойдёт путь вида `C:/tools/tendik-mcp/bin/tendik-mcp.js`. При ручном запуске без `--help` процесс ждёт JSON-RPC на stdin.
 
----
+</details>
 
-## Лимиты и тарифы
+Мост читает `TENDIK_API_KEY` из окружения процесса. Используйте хранилище секретов клиента. Не вставляйте ключ в промпты, общие файлы конфигурации, скриншоты и обращения в Issues. `TENDIK_MCP_URL` меняет адрес назначения запросов вместе с ключом. Задавайте только доверенный сервер. Интерактивный вход по OAuth выполняет сам HTTP-клиент.
 
-Служебные методы (`initialize`, `notifications/initialized`, `tools/list`, `ping`) **не тратят квоту**. Лимит сбрасывается ежедневно в 00:00 МСК.
+## Что поручить ассистенту
 
-| Уровень | Запросов/день | Запросов/мин | Контакты, ЭТП и ИИ-разбор | Цена |
-|---|---:|---:|:---:|---|
-| **Анонимный MCP** | 3 | 10 | — | 0 ₽ |
-| **Free (с ключом)** | 3 | 10 | — | 0 ₽ |
-| **Пробный период (7 дней без карты)** | 30 | 10 | Да (до 3 разборов) | 0 ₽ |
-| **Поиск** | 50 | 30 | Да (до 4 разборов/день, 20 за 30 дн.) | 1 490 ₽ / 30 дней |
-| **Про: API + MCP** | 10 000 | 120 | Да (до 20 разборов/день, 80 за 30 дн.) | 3 490 ₽ / 30 дней |
+| Задача | Инструменты |
+|---|---|
+| Найти закупки, посчитать выдачу и подобрать похожие | `search_tenders` · `get_tender_counts` · `get_tender` · `get_similar_tenders` |
+| Уточнить классификацию и планы | `search_okpd2` · `get_dictionaries` · `search_plans` |
+| Сравнить цены и проверить участников | `get_market_prices` · `get_customer` · `check_rnp` · `get_competitor` · `get_customer_contracts` |
+| Проверить ТЗ | `get_tender_doc_text` · `analyze_tender_docs` |
+| Собрать ежедневный обзор | `list_saved_searches` · `get_new_tenders` · `list_favorites` · `get_usage` |
+| Изменить данные в кабинете | `create_saved_search` · `delete_saved_search` · `add_favorite` · `remove_favorite` |
 
-Полная документация API и MCP: **[tendik.ru/api-mcp](https://tendik.ru/api-mcp)** | Управление ключами: **[tendik.ru/#/kabinet/api](https://tendik.ru/#/kabinet/api)**
+Для изменения сохранённых поисков и избранного запрашивайте подтверждение. Перед запуском нового ИИ-разбора проверьте остаток лимита. Чтобы открыть карточку, передайте `source` и `id` из результата поиска. Для чтения документа возьмите `ref` из карточки.
 
----
+> Сравни требования к поставке по двум выбранным закупкам. Для каждой укажи срок, место, объём и точную выдержку с названием файла. Если файл недоступен, сообщи об этом. Ничего не добавляй в избранное.
 
-## Примеры промптов для ИИ-агента
+Доступны готовые запросы `find_tenders`, `analyze_tender_risks`, `spy_competitor` и ресурсы `tendik://dictionaries`, `tendik://usage`. Проверяйте важные условия по оригиналу извещения и документации.
 
-- *«Найди свежие тендеры по 44-ФЗ на поставку серверного оборудования в Москве от 1 до 15 млн ₽»*
-- *«Проверь заказчика с ИНН 7707083893 — как часто он задерживает оплату и есть ли жалобы ФАС?»*
-- *«Проверь поставщика ИНН 7736207543 в РНП и посмотри рыночные медианные цены по ОКПД2 26.20»*
+## Доступ и лимиты
 
----
+| Режим | ₽ за 30 дней | Запросы / карточки в сутки | Возможности |
+|---|---:|---:|---|
+| Гость | 0 | 5 / 3 | Поиск и превью через MCP |
+| Бесплатный | 0 | 0 / 0 | Веб-каталог, без ключа |
+| Проба на 3 дня | 0 | 20 / 10 | MCP с OAuth, без постоянного ключа |
+| Поиск | 1 490 | 80 / 25 | REST и MCP, ключ и карточки |
+| Про | 3 490 | 500 / 120 | Тексты документов, до 30 в сутки и 300 за 30 дней |
+| Интеграция | 9 900 | 6 000 / 1 000 | Оригиналы до 25 МБ и контракты, до 200 документов в сутки и 2 000 за 30 дней |
 
-## Лицензия
+REST и MCP расходуют общие лимиты организации. Действуют дополнительные ограничения за 30 дней и в минуту. [Условия для каждого метода и архивного тарифа](https://tendik.ru/api-mcp) · [Справка в Markdown](https://tendik.ru/api-mcp.md)
 
-MIT © [Тендик](https://tendik.ru)
+**Если запрос не прошёл** — при `401` проверьте авторизацию, при `402` доступ метода на тарифе, при `403` разрешения, при `422` параметры из `tools/list`, при `429` остаток квоты и `Retry-After`.
+
+## Проверка и поддержка
+
+`npm test` запускает локальную проверку моста. `npm run check:live` без ключа проверяет подключение, список инструментов, запросы и ресурсы по публичному серверу. [Манифест сервера](server.json) · [Discovery](https://tendik.ru/.well-known/mcp.json)
+
+[Сообщить о проблеме моста](https://github.com/maxyotka/tendik-mcp/issues) · [Поддержка сервиса](mailto:support@tendik.ru) · [История обновлений](https://tendik.ru/novoe)
+
+Лицензия MIT относится к коду моста. Для доступа к сервису действуют [условия Тендика](https://tendik.ru/tarify).

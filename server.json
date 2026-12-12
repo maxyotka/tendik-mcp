@@ -1,26 +1,17 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ru.tendik/mcp",
   "description": "Search Russian tenders (44-FZ, 223-FZ, 615-PP), RNP checks, customer discipline & OKPD2 prices.",
   "repository": {
     "url": "https://github.com/maxyotka/tendik-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://tendik.ru/mcp"
     }
   ],
-  "packages": [
-    {
-      "registryType": "npm",
-      "identifier": "tendik-mcp",
-      "version": "1.0.0",
-      "transport": {
-        "type": "stdio"
-      }
-    }
-  ]
+  "websiteUrl": "https://tendik.ru/api-mcp"
 }

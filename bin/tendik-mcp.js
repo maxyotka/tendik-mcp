@@ -17,10 +17,10 @@ function parseArgs(argv) {
           'tendik-mcp — MCP bridge for https://tendik.ru/mcp',
           '',
           'Usage:',
-          '  npx -y tendik-mcp [--key tdk_...] [--url https://tendik.ru/mcp]',
+          '  node bin/tendik-mcp.js [--url https://tendik.ru/mcp]',
           '',
           'Environment:',
-          '  TENDIK_API_KEY   Optional Bearer API key (3 req/day without key, 30+ with trial/paid key)',
+          '  TENDIK_API_KEY   Optional Bearer key. Guest access without a key. See https://tendik.ru/api-mcp',
           '  TENDIK_MCP_URL   Override remote MCP endpoint (default: https://tendik.ru/mcp)',
           '',
         ].join('\n'),
@@ -103,7 +103,7 @@ async function forwardMessage(rawLine) {
   const headers = {
     'Content-Type': 'application/json',
     Accept: 'application/json, text/event-stream',
-    'User-Agent': 'tendik-mcp-bridge/1.0.0',
+    'User-Agent': 'tendik-mcp-bridge/1.1.0',
   }
   if (API_KEY) {
     headers.Authorization = `Bearer ${API_KEY}`
@@ -176,5 +176,9 @@ rl.on('line', (line) => {
 })
 
 rl.on('close', () => {
-  chain.finally(() => process.exit(0))
+  // Let Node drain stdout before exit, including large tools/list responses.
+  chain.catch((err) => {
+    process.stderr.write(`[tendik-mcp] ${err.message}\n`)
+    process.exitCode = 1
+  })
 })
