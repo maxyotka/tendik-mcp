@@ -20,7 +20,7 @@ function parseArgs(argv) {
           '  node bin/tendik-mcp.js [--url https://tendik.ru/mcp]',
           '',
           'Environment:',
-          '  TENDIK_API_KEY   Optional Bearer key. Guest access without a key. See https://tendik.ru/api-mcp',
+          '  TENDIK_API_KEY   Bearer key required for tools/call. Guests can list tools. See https://tendik.ru/api-mcp',
           '  TENDIK_MCP_URL   Override remote MCP endpoint (default: https://tendik.ru/mcp)',
           '',
         ].join('\n'),

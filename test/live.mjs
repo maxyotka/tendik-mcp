@@ -26,9 +26,11 @@ const replies = child.stdout.trim().split(/\r?\n/).map((line) => JSON.parse(line
 assert.deepEqual(replies.map((r) => r.id), [1, 2, 3, 4])
 for (const msg of replies) assert.ok(msg.result, JSON.stringify(msg.error))
 assert.equal(replies[0].result.protocolVersion, '2025-03-26')
-for (const [index, key, size] of [[1, 'tools', 22], [2, 'prompts', 3], [3, 'resources', 2]]) {
+assert.equal(replies[0].result.serverInfo.version, manifest.version)
+for (const [index, key, size] of [[1, 'tools', 28], [2, 'prompts', 3], [3, 'resources', 2]]) {
   const items = replies[index].result[key]
   assert.equal(items.length, size, key + ' changed, review README')
+  assert.equal(new Set(items.map(item => item.uri || item.name)).size, size, key + ' contains duplicates')
   for (const item of items) {
     const name = item.uri || item.name
     assert.ok(docs.includes('`' + name + '`'), 'Missing in README: ' + name)
