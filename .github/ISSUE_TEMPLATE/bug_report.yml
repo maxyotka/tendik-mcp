@@ -1,0 +1,29 @@
+name: Bug Report
+description: Report an issue with the tendik-mcp stdio bridge or documentation
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste real API keys, tokens, or personal data into a public issue.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear summary of the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Client: Claude Desktop / Codex / Cursor / VS Code
+        2. Transport: Streamable HTTP (OAuth / Bearer) or stdio bridge
+        3. Tool or command: ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, Node.js version, tendik-mcp version"

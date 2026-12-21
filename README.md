@@ -1,6 +1,12 @@
 # Тендик · закупки в вашем ИИ-ассистенте
 
-[Подключить MCP](https://tendik.ru/api-mcp) · [Выпустить ключ](https://tendik.ru/#/kabinet/api) · [Тарифы](https://tendik.ru/tarify) · [Статус](https://tendik.ru/status) · [MIT](LICENSE)
+[![CI](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml)
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-ru.tendik%2Fmcp-4B3FE0)](https://registry.modelcontextprotocol.io/v0/servers?search=tendik)
+[![Glama](https://glama.ai/mcp/servers/maxyotka/tendik-mcp/badges/score.svg)](https://glama.ai/mcp/servers/maxyotka/tendik-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+
+[English README](README.en.md) · [Подключить MCP](https://tendik.ru/api-mcp) · [Выпустить ключ](https://tendik.ru/#/kabinet/api) · [Тарифы](https://tendik.ru/tarify) · [Статус](https://tendik.ru/status) · [MIT](LICENSE)
 
 Ищите российские закупки по товарам и регионам, проверяйте заказчиков и читайте требования из документов со ссылками на источник. Тендик охватывает 44-ФЗ, 223-ФЗ, 615-ПП, ГИС Торги, малые закупки и коммерческие площадки.
 

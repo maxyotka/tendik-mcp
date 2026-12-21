@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest an improvement to the tendik-mcp bridge, docs, or examples
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case / problem
+      description: Describe what workflow you are building with Tendik MCP.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
