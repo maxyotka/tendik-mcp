@@ -146,6 +146,12 @@ REST API и MCP расходуют общие квоты организации.
 
 `npm test` запускает локальную проверку моста. `npm run check:live` без ключа проверяет версию сервера и сверяет с README имена 28 инструментов, 3 готовых запросов и адреса 2 ресурсов. [Манифест сервера](server.json) · [Discovery](https://tendik.ru/.well-known/mcp.json)
 
+### Каталог Glama
+
+[![maxyotka/tendik-mcp MCP server](https://glama.ai/mcp/servers/maxyotka/tendik-mcp/badges/score.svg)](https://glama.ai/mcp/servers/maxyotka/tendik-mcp)
+
+Карточка сервера на [Glama](https://glama.ai/mcp/servers/maxyotka/tendik-mcp) (коннектор: [`ru.tendik/mcp`](https://glama.ai/mcp/connectors/ru.tendik/mcp)) позволяет просмотреть список инструментов, проверить оценку качества и протестировать сервер онлайн через [MCP Inspector](https://glama.ai/mcp/inspector).
+
 [Сообщить о проблеме моста](https://github.com/maxyotka/tendik-mcp/issues) · [Поддержка сервиса](mailto:support@tendik.ru) · [История обновлений](https://tendik.ru/novoe)
 
 Лицензия MIT относится к коду моста. Для доступа к сервису действуют [условия Тендика](https://tendik.ru/tarify).
