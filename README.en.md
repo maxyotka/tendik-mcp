@@ -1,6 +1,7 @@
 # Tendik MCP — Russian Tenders & Procurement in Your AI Assistant
 
 [![CI](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/tendik-mcp)](https://www.npmjs.com/package/tendik-mcp)
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-ru.tendik%2Fmcp-4B3FE0)](https://registry.modelcontextprotocol.io/v0/servers?search=tendik)
 [![Glama](https://glama.ai/mcp/servers/maxyotka/tendik-mcp/badges/score.svg)](https://glama.ai/mcp/servers/maxyotka/tendik-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -54,7 +55,7 @@ url = "https://tendik.ru/mcp"
   "mcpServers": {
     "tendik": {
       "command": "npx",
-      "args": ["--yes", "--package=https://codeload.github.com/maxyotka/tendik-mcp/tar.gz/v1.1.0", "tendik-mcp"]
+      "args": ["-y", "tendik-mcp"]
     }
   }
 }

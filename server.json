@@ -8,6 +8,25 @@
     "source": "github"
   },
   "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tendik-mcp",
+      "version": "1.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TENDIK_API_KEY",
+          "description": "Optional Tendik API key (tdk_...) for authenticated access; leave empty for guest mode.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
