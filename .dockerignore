@@ -1,0 +1,9 @@
+.git
+.github
+test
+*.md
+server.json
+glama.json
+LICENSE
+.gitattributes
+.gitignore
