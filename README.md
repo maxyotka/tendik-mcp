@@ -1,5 +1,7 @@
 # Тендик · закупки в вашем ИИ-ассистенте
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-maxyotka-tendik-mcp-80b6aa9b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-maxyotka-tendik-mcp-80b6aa9b)
+
 [![CI](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/maxyotka/tendik-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/tendik-mcp)](https://www.npmjs.com/package/tendik-mcp)
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-ru.tendik%2Fmcp-4B3FE0)](https://registry.modelcontextprotocol.io/v0/servers?search=tendik)
