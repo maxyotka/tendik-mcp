@@ -1,0 +1,36 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      tendikApiKey:
+        type: string
+        title: Tendik API Key (optional)
+        description: >-
+          Optional Bearer API key (tdk_...). Leave empty to connect and inspect
+          all tools immediately; get a free "Start" key (15 calls / 30 days +
+          1 AI review) at https://tendik.ru/integracii.
+      tendikMcpUrl:
+        type: string
+        title: Tendik MCP Endpoint URL
+        default: https://tendik.ru/mcp
+        description: Remote Streamable HTTP endpoint for Tendik MCP.
+  commandFunction: |-
+    (config) => {
+      const env = {};
+      if (config.tendikApiKey) {
+        env.TENDIK_API_KEY = config.tendikApiKey;
+      }
+      if (config.tendikMcpUrl) {
+        env.TENDIK_MCP_URL = config.tendikMcpUrl;
+      }
+      return {
+        command: "npx",
+        args: ["-y", "tendik-mcp"],
+        env,
+      };
+    }
+  exampleConfig:
+    tendikApiKey: ""
+    tendikMcpUrl: "https://tendik.ru/mcp"
