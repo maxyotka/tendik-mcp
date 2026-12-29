@@ -73,6 +73,16 @@ Pass `TENDIK_API_KEY` via your client's secret store or environment variables (o
 - **Prompts:** `find_tenders`, `analyze_tender_risks`, `spy_competitor`
 - **Resources:** `tendik://dictionaries`, `tendik://usage`
 
+### Bid Compliance Workflow (When to Use Each Tool)
+
+| Tool | Mode | Purpose | Use instead of |
+|---|---|---|---|
+| `get_compliance_matrix` | read-only | Extract mandatory tender requirements, strict bounds, discrepancies, and the matrix `revision`. Call **first** in this workflow. | Do not call `audit_bid_draft` before getting a `revision`. |
+| `supplier_eligibility` | read-only | Check whether a supplier INN meets experience, anti-dumping, and RNP rules for the tender (own INN by default; foreign INN on Pro/Integration). | Checks the *company*, not the bid document text or checklist. |
+| `audit_bid_draft` | read-only | Dry-run validate proposed bid values and document readiness against a matrix `revision`. Does not save state. | Does not persist items — use `import_bid_checklist` to save a checklist. |
+| `draft_clarification` | read-only | Draft a formal clarification question citing selected requirement IDs and the submission deadline. | Generates text only; does not submit to the ETP. |
+| `import_bid_checklist` | **write** | Copy mandatory requirements from a matrix `revision` into the organization checklist while keeping already-checked items. | Requires write scope; the only mutating tool in this group. |
+
 ## Glama Listing & MCP Inspector
 
 [![maxyotka/tendik-mcp MCP server](https://glama.ai/mcp/servers/maxyotka/tendik-mcp/badges/score.svg)](https://glama.ai/mcp/servers/maxyotka/tendik-mcp)
