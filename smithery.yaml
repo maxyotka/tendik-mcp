@@ -9,8 +9,8 @@ startCommand:
         title: Tendik API Key (optional)
         description: >-
           Optional Bearer API key (tdk_...). Leave empty to connect and inspect
-          all tools immediately; get a free "Start" key (15 calls / 30 days +
-          1 AI review) at https://tendik.ru/integracii.
+          all tools immediately; get a free "Start" key (15 calls / 30 days) at
+          https://tendik.ru/connect.
       tendikMcpUrl:
         type: string
         title: Tendik MCP Endpoint URL

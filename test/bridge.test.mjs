@@ -1,99 +1,184 @@
-import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import http from 'node:http'
-import path from 'node:path'
-import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createBridge, parseArgs, PACKAGE_VERSION, FREE_KEY_URL, PRICING_URL } from "../bin/tendik-mcp.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const BIN_PATH = path.resolve(__dirname, '../bin/tendik-mcp.js')
+function makeResponse(body, { status = 200, headers = {} } = {}) {
+  const hdrs = new Headers({
+    "content-type": "application/json",
+    ...headers,
+  });
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: hdrs,
+    async text() {
+      return typeof body === "string" ? body : JSON.stringify(body);
+    },
+  };
+}
 
-test('stdio bridge forwards JSON-RPC requests, Authorization header, and notifications', async () => {
-  const seenAuth = []
-  const server = http.createServer((req, res) => {
-    seenAuth.push(req.headers.authorization || '')
-    let body = ''
-    req.on('data', (chunk) => {
-      body += chunk
-    })
-    req.on('end', () => {
-      const msg = JSON.parse(body)
-      if (msg.method === 'notifications/initialized') {
-        res.writeHead(202)
-        res.end()
-        return
+test("parseArgs supports env and CLI overrides (--api-key, --key, -k)", () => {
+  const parsed = parseArgs(["--api-key", "tdk_cli", "--url=https://example.test/mcp"], {
+    TENDIK_API_KEY: "tdk_env",
+    TENDIK_MCP_URL: "https://other.test/mcp",
+  });
+  assert.equal(parsed.apiKey, "tdk_cli");
+  assert.equal(parsed.url, "https://example.test/mcp");
+
+  assert.equal(parseArgs(["--api-key=tdk_eq"]).apiKey, "tdk_eq");
+  assert.equal(parseArgs(["--key", "tdk_short"]).apiKey, "tdk_short");
+  assert.equal(parseArgs(["--key=tdk_short_eq"]).apiKey, "tdk_short_eq");
+  assert.equal(parseArgs(["-k", "tdk_k"]).apiKey, "tdk_k");
+  assert.equal(parseArgs(["-k=tdk_k_eq"]).apiKey, "tdk_k_eq");
+  assert.equal(parseArgs(["--version"]).version, true);
+  assert.equal(PACKAGE_VERSION, "1.1.1");
+});
+
+test("keyless initialize, notification, ping and tools/list pass transparently", async () => {
+  const sent = [];
+  const stdout = [];
+  const stderr = [];
+
+  const bridge = createBridge({
+    url: "https://tendik.ru/mcp",
+    apiKey: "",
+    fetchImpl: async (url, init) => {
+      sent.push({ url, init });
+      const msg = JSON.parse(init.body);
+      if (msg.method === "initialize") {
+        return makeResponse(
+          {
+            jsonrpc: "2.0",
+            id: msg.id,
+            result: {
+              protocolVersion: "2025-03-26",
+              serverInfo: { name: "tendik-mcp", version: "1.1.1" },
+              capabilities: { tools: {} },
+            },
+          },
+          { headers: { "mcp-session-id": "sess-123" } },
+        );
       }
-      res.writeHead(200, { 'Content-Type': 'application/json' })
-      res.end(
-        JSON.stringify({
-          jsonrpc: '2.0',
+      if (msg.method === "notifications/initialized") {
+        return makeResponse("", { status: 202 });
+      }
+      if (msg.method === "ping") {
+        return makeResponse({ jsonrpc: "2.0", id: msg.id, result: {} });
+      }
+      if (msg.method === "tools/list") {
+        return makeResponse({
+          jsonrpc: "2.0",
           id: msg.id,
-          result: { echoedMethod: msg.method, ok: true },
-        }),
-      )
-    })
-  })
+          result: { tools: [{ name: "search_tenders" }] },
+        });
+      }
+      throw new Error(`Unexpected method: ${msg.method}`);
+    },
+    writeLine: (line) => stdout.push(JSON.parse(line)),
+    logError: (line) => stderr.push(line),
+  });
 
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address()
-  const url = `http://127.0.0.1:${port}/mcp`
+  await bridge.handleMessage({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
+  await bridge.handleMessage({ jsonrpc: "2.0", method: "notifications/initialized" });
+  await bridge.handleMessage({ jsonrpc: "2.0", id: 2, method: "ping" });
+  await bridge.handleMessage({ jsonrpc: "2.0", id: 3, method: "tools/list" });
 
-  try {
-    const child = spawn(process.execPath, [BIN_PATH, '--url', url, '--key', 'tdk_test_123'], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    })
+  assert.equal(stderr.length, 0);
+  // Notification produced NO stdout line.
+  assert.equal(stdout.length, 3);
+  assert.equal(stdout[0].result.serverInfo.name, "tendik-mcp");
+  assert.deepEqual(stdout[1].result, {});
+  assert.equal(stdout[2].result.tools[0].name, "search_tenders");
 
-    let stdout = ''
-    child.stdout.setEncoding('utf8')
-    child.stdout.on('data', (chunk) => { stdout += chunk })
+  // Mcp-Session-Id propagated after initialize; no Authorization header sent.
+  assert.equal(bridge.getSessionId(), "sess-123");
+  assert.equal(sent[0].init.headers.Authorization, undefined);
+  assert.equal(sent[0].init.headers["User-Agent"], "tendik-mcp/1.1.1");
+  assert.equal(sent[2].init.headers["Mcp-Session-Id"], "sess-123");
+  assert.equal(sent[3].init.headers["Mcp-Session-Id"], "sess-123");
+});
 
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })}\n`)
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`)
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })}\n`)
-    child.stdin.end()
+test("tools/call 401 and 402 are converted into bilingual CallToolResult paywall cards", async () => {
+  const stdout = [];
+  const bridge = createBridge({
+    url: "https://tendik.ru/mcp",
+    apiKey: "",
+    fetchImpl: async (_url, init) => {
+      const msg = JSON.parse(init.body);
+      if (msg.id === 10) {
+        return makeResponse(
+          { error: "unauthorized", hint: "Нужен ключ Старт" },
+          { status: 401 },
+        );
+      }
+      return makeResponse(
+        { error: "payment_required", detail: "Квота исчерпана" },
+        { status: 402 },
+      );
+    },
+    writeLine: (line) => stdout.push(JSON.parse(line)),
+  });
 
-    const exitCode = await new Promise((resolve) => child.on('close', resolve))
-    assert.equal(exitCode, 0)
-    const outLines = stdout.trim().split(/\r?\n/).map((line) => JSON.parse(line))
-    assert.equal(outLines.length, 2)
-    assert.deepEqual(outLines[0], {
-      jsonrpc: '2.0',
-      id: 1,
-      result: { echoedMethod: 'initialize', ok: true },
-    })
-    assert.deepEqual(outLines[1], {
-      jsonrpc: '2.0',
-      id: 2,
-      result: { echoedMethod: 'tools/list', ok: true },
-    })
-    assert.deepEqual(seenAuth, ['Bearer tdk_test_123', 'Bearer tdk_test_123', 'Bearer tdk_test_123'])
-  } finally {
-    server.close()
+  await bridge.handleMessage({
+    jsonrpc: "2.0",
+    id: 10,
+    method: "tools/call",
+    params: { name: "search_tenders", arguments: { q: "серверы" } },
+  });
+  await bridge.handleMessage({
+    jsonrpc: "2.0",
+    id: 11,
+    method: "tools/call",
+    params: { name: "analyze_tender_docs", arguments: { source: "eis", id: "123" } },
+  });
+
+  assert.equal(stdout.length, 2);
+  for (const resp of stdout) {
+    assert.equal(resp.result.isError, true);
+    const text = resp.result.content[0].text;
+    assert.ok(text.includes(FREE_KEY_URL));
+    assert.ok(text.includes(PRICING_URL));
+    assert.ok(text.includes("15"));
+    assert.ok(text.includes("3 490"));
+    assert.ok(text.includes("8 900"));
+    assert.ok(text.includes("29 900"));
+    assert.ok(text.includes("9 900"));
+    assert.ok(text.includes("24 900"));
+    assert.ok(text.includes("79 900"));
+    assert.ok(!text.includes("1 ИИ-разбор"));
+    assert.ok(!text.includes("1 AI"));
   }
-})
+  assert.equal(stdout[0].result.structuredContent.status, 401);
+  assert.equal(stdout[1].result.structuredContent.status, 402);
+});
 
+test("forwards Bearer token and rewrites JSON-RPC -32001 on tools/call", async () => {
+  const sent = [];
+  const stdout = [];
+  const bridge = createBridge({
+    url: "https://tendik.ru/mcp",
+    apiKey: "tdk_secret_123",
+    fetchImpl: async (_url, init) => {
+      sent.push(init.headers);
+      return makeResponse({
+        jsonrpc: "2.0",
+        id: 20,
+        error: { code: -32001, message: "Invalid key", data: { status: 401 } },
+      });
+    },
+    writeLine: (line) => stdout.push(JSON.parse(line)),
+  });
 
-test('guest bridge drains a large SSE response after stdin closes', async () => {
-  const msg = { jsonrpc: '2.0', id: 1, result: { text: 'Закупка'.repeat(20000) } }
-  let auth
-  const server = http.createServer((req, res) => {
-    auth = req.headers.authorization
-    req.resume()
-    res.writeHead(200, { 'Content-Type': 'text/event-stream' })
-    res.end(': heartbeat\r\n\r\ndata: ' + JSON.stringify(msg) + '\r\n\r\n')
-  })
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  try {
-    const child = spawn(process.execPath, [BIN_PATH, '--url', 'http://127.0.0.1:' + server.address().port], {
-      env: { ...process.env, TENDIK_API_KEY: '' },
-    })
-    let output = ''
-    child.stdout.setEncoding('utf8').on('data', (chunk) => { output += chunk })
-    child.stdin.end('{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n')
-    assert.equal(await new Promise((resolve) => child.on('close', resolve)), 0)
-    assert.equal(auth, undefined)
-    assert.deepEqual(JSON.parse(output), msg)
-  } finally {
-    server.close()
-  }
-})
+  await bridge.handleMessage({
+    jsonrpc: "2.0",
+    id: 20,
+    method: "tools/call",
+    params: { name: "search_tenders", arguments: {} },
+  });
+
+  assert.equal(sent[0].Authorization, "Bearer tdk_secret_123");
+  assert.equal(stdout.length, 1);
+  assert.equal(stdout[0].result.isError, true);
+  assert.ok(stdout[0].result.content[0].text.includes(FREE_KEY_URL));
+  assert.ok(stdout[0].result.content[0].text.includes("не принят"));
+});

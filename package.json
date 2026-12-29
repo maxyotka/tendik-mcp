@@ -1,7 +1,7 @@
 {
   "name": "tendik-mcp",
   "mcpName": "ru.tendik/mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MCP server & universal stdio bridge for Tendik — Russian public tender search (44-FZ, 223-FZ, 615-PP, GIS Torgi, state ZMO), customer discipline, RNP checks, AI doc review, and OKPD2 market prices.",
   "type": "module",
   "bin": {
@@ -11,7 +11,9 @@
     "bin/",
     "README.md",
     "LICENSE",
-    "server.json"
+    "server.json",
+    "glama.json",
+    "smithery.yaml"
   ],
   "scripts": {
     "test": "node --test test/bridge.test.mjs",

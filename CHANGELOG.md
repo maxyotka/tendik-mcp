@@ -2,6 +2,14 @@
 
 All notable changes to `tendik-mcp` are documented in this file.
 
+## [1.1.1] - 2026-12-29
+
+### Changed
+- Added CLI key flag parity: `--api-key`, `--key`, `-k` (including `=` forms) and `--version` / `-v` in `bin/tendik-mcp.js`.
+- Removed outdated `+ 1 AI review` mention from the free **Start** API/MCP demo pack description (`15` calls / `30` days at `https://tendik.ru/connect`).
+- Added structured bilingual `CallToolResult` paywall cards for `401`/`402` responses on `tools/call` while keeping `initialize`, `ping`, and `tools/list` keyless.
+- Added `smithery.yaml` and `glama.json` to published package files and added `.github/workflows/publish-npm.yml` (OIDC / `NPM_TOKEN`).
+
 ## [1.1.0] - 2026-12-12
 
 ### Changed

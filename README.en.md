@@ -61,7 +61,7 @@ url = "https://tendik.ru/mcp"
 }
 ```
 
-Pass `TENDIK_API_KEY` via your client's secret store or environment variables. Do not commit API keys or paste them into prompts or issues.
+Pass `TENDIK_API_KEY` via your client's secret store or environment variables (or CLI flags `--api-key`, `--key`, `-k`, including `=` forms). Do not commit API keys or paste them into prompts or issues. Free **Start** API key (`15` calls / `30` days): [tendik.ru/connect](https://tendik.ru/connect).
 
 ## Available Tools (28), Prompts (3) & Resources (2)
 
